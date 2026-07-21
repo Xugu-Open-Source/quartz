@@ -109,7 +109,7 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
-| Q_JST_001 | JobStoreTX standalone | covered | `com.xugu.quartz.support.QuartzSchedulerTestSupport` | integration | All gated ITs wire `jobStore.class=JobStoreTX` + XuguDelegate via support helper. Promote to `covered-live` after live PASS. |
+| Q_JST_001 | JobStoreTX standalone | covered | `com.xugu.quartz.it.XuguJobLifecycleIT#storeAndRetrieveJob_Q_JOB_001` | integration | Representative gated IT via `QuartzSchedulerTestSupport` (`jobStore.class=JobStoreTX` + XuguDelegate). Promote to `covered-live` after live PASS. |
 | Q_JST_002 | Spring LocalDataSourceJobStore path (demo) | gap | — | user | demo-spring-boot JDBC JobStore path (Task 12). |
 
 ### Config contract (`Q_CFG_*`)
@@ -156,6 +156,7 @@ Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `co
 
 | Date | Change |
 |---|---|
+| 2026-07-21 | Task 11 review fix: Q_JST_001 entrypoint → `XuguJobLifecycleIT#storeAndRetrieveJob_Q_JOB_001` (`Class#method`) |
 | 2026-07-21 | Task 11: Q_CFG_001/003 → `covered` via `XuguJobStoreConfigTest`; Q_JST_001 → `covered` via JobStoreTX in IT support (not `covered-live`); summary 32/10 |
 | 2026-07-21 | Task 10: Q_CLU_001–003 → `covered` via `XuguClusterIT` (entrypoint exists; live PASS not proven); summary 30/12 |
 | 2026-07-21 | Task 9: Q_EXE_001–002 + Q_MIS_001 → `covered` via `XuguExecutionMisfireIT` (entrypoint exists; live PASS not proven); summary 27/15 |
