@@ -22,15 +22,21 @@ class XuguSchemaIT {
         QuartzSchedulerTestSupport.assumeLive();
     }
 
+    private static final String[] EXPECTED_QRTZ_TABLES = {
+            "QRTZ_JOB_DETAILS", "QRTZ_TRIGGERS", "QRTZ_SIMPLE_TRIGGERS",
+            "QRTZ_CRON_TRIGGERS", "QRTZ_SIMPROP_TRIGGERS", "QRTZ_BLOB_TRIGGERS",
+            "QRTZ_CALENDARS", "QRTZ_PAUSED_TRIGGER_GRPS", "QRTZ_FIRED_TRIGGERS",
+            "QRTZ_SCHEDULER_STATE", "QRTZ_LOCKS"
+    };
+
     @Test
     void applyTablesXuguSql_Q_DDL_001() throws Exception {
         try (Connection c = XuguTestConnection.open()) {
             XuguSchemaApplier.apply(c);
             Set<String> tables = listTables(c);
-            assertTrue(tables.contains("QRTZ_JOB_DETAILS"));
-            assertTrue(tables.contains("QRTZ_TRIGGERS"));
-            assertTrue(tables.contains("QRTZ_LOCKS"));
-            assertTrue(tables.contains("QRTZ_SIMPROP_TRIGGERS"));
+            for (String expected : EXPECTED_QRTZ_TABLES) {
+                assertTrue(tables.contains(expected), "missing table " + expected);
+            }
         }
     }
 

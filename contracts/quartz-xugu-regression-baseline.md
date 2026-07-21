@@ -40,9 +40,9 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
-| Q_DDL_001 | Create all QRTZ_* tables from tables_xugu.sql | covered-live | `com.xugu.quartz.it.XuguSchemaIT#applyTablesXuguSql_Q_DDL_001` | integration | Live apply `tables_xugu.sql` + metadata table list. Offline unit still in `XuguSchemaResourceTest`. |
-| Q_DDL_002 | BOOLEAN / BIGINT types accepted by Xugu | covered-live | `com.xugu.quartz.it.XuguSchemaIT#booleanColumnsExist_Q_DDL_002` | integration | Live column metadata: BOOLEAN/BIT on JOB_DETAILS, BIGINT on TRIGGERS. |
-| Q_DDL_003 | FK relationships intact | covered-live | `com.xugu.quartz.it.XuguSchemaIT#foreignKeysIntact_Q_DDL_003` | integration | Live `getImportedKeys`: QRTZ_TRIGGERS → QRTZ_JOB_DETAILS. |
+| Q_DDL_001 | Create all QRTZ_* tables from tables_xugu.sql | covered | `com.xugu.quartz.it.XuguSchemaIT#applyTablesXuguSql_Q_DDL_001` | integration | Entrypoint: live apply `tables_xugu.sql` + assert all 11 QRTZ_* tables. Offline unit still in `XuguSchemaResourceTest`. Promote to `covered-live` after live PASS. |
+| Q_DDL_002 | BOOLEAN / BIGINT types accepted by Xugu | covered | `com.xugu.quartz.it.XuguSchemaIT#booleanColumnsExist_Q_DDL_002` | integration | Entrypoint: live column metadata BOOLEAN/BIT on JOB_DETAILS, BIGINT on TRIGGERS. Promote to `covered-live` after live PASS. |
+| Q_DDL_003 | FK relationships intact | covered | `com.xugu.quartz.it.XuguSchemaIT#foreignKeysIntact_Q_DDL_003` | integration | Entrypoint: live `getImportedKeys` QRTZ_TRIGGERS → QRTZ_JOB_DETAILS. Promote to `covered-live` after live PASS. |
 
 ### Job lifecycle (`Q_JOB_*`)
 
@@ -144,8 +144,8 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | status | count |
 |---|---|
-| covered | 2 |
-| gap | 40 |
+| covered | 4 |
+| gap | 38 |
 | **Total rows** | **42** |
 
 Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `covered-live` / `known-limit-documented` / `negative-only` as appropriate.
@@ -156,5 +156,6 @@ Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `co
 
 | Date | Change |
 |---|---|
-| 2026-07-21 | Task 5: Q_DDL_001–003 → covered-live via `XuguSchemaIT` |
+| 2026-07-21 | Task 5 fix: Q_DDL_001–003 demoted to `covered` (entrypoint exists; live PASS not proven); summary 4/38 |
+| 2026-07-21 | Task 5: Q_DDL_001–003 entrypoints via `XuguSchemaIT` (status corrected to `covered`) |
 | 2026-07-21 | Initial matrix SSOT — 42 rows, Task 2 unit coverage for Q_CFG_001 / Q_DDL_001 |
