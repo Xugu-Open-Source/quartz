@@ -30,13 +30,28 @@ public final class QuartzSchedulerTestSupport {
      * Drops/creates Quartz tables then starts a scheduler.
      */
     public static Scheduler startFresh(String name, boolean clustered) throws Exception {
+        return startFresh(name, clustered, false);
+    }
+
+    /**
+     * Drops/creates Quartz tables then starts a scheduler.
+     *
+     * @param useProperties when true, JobDataMap is stored as string properties
+     */
+    public static Scheduler startFresh(String name, boolean clustered, boolean useProperties)
+            throws Exception {
         try (Connection c = XuguTestConnection.open()) {
             XuguSchemaApplier.apply(c);
         }
-        return startScheduler(name, clustered);
+        return startScheduler(name, clustered, useProperties);
     }
 
     public static Scheduler startScheduler(String instanceName, boolean clustered) throws Exception {
+        return startScheduler(instanceName, clustered, false);
+    }
+
+    public static Scheduler startScheduler(String instanceName, boolean clustered, boolean useProperties)
+            throws Exception {
         Properties props = new Properties();
         props.setProperty("org.quartz.scheduler.instanceName", instanceName);
         props.setProperty("org.quartz.scheduler.instanceId", "AUTO");
@@ -48,6 +63,7 @@ public final class QuartzSchedulerTestSupport {
         props.setProperty("org.quartz.jobStore.dataSource", "xuguDS");
         props.setProperty("org.quartz.jobStore.isClustered", Boolean.toString(clustered));
         props.setProperty("org.quartz.jobStore.clusterCheckinInterval", "1000");
+        props.setProperty("org.quartz.jobStore.useProperties", Boolean.toString(useProperties));
         props.setProperty("org.quartz.dataSource.xuguDS.driver", XuguTestConnection.DRIVER);
         props.setProperty("org.quartz.dataSource.xuguDS.URL", XuguTestConnection.jdbcUrl());
         props.setProperty("org.quartz.dataSource.xuguDS.user", XuguTestConnection.user());

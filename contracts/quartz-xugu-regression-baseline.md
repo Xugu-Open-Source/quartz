@@ -48,14 +48,14 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
-| Q_JOB_001 | storeJob / retrieveJob | gap | — | integration | JobStoreTX round-trip on Xugu (Task 6). |
-| Q_JOB_002 | storeJob replace / update JobDetail | gap | — | integration | Replace existing JobDetail (Task 6). |
-| Q_JOB_003 | deleteJob cascading | gap | — | integration | deleteJob removes triggers (Task 6). |
-| Q_JOB_004 | durable job without trigger | gap | — | integration | Durable flag persist without triggers (Task 6). |
-| Q_JOB_005 | requestsRecovery flag persist | gap | — | integration | requestsRecovery column round-trip (Task 6). |
-| Q_JOB_006 | concurrentExectionDisallowed (nonconcurrent) persist | gap | — | integration | isNonconcurrent / isUpdateData flags (Task 6). |
-| Q_JOB_007 | JobDataMap BLOB round-trip | gap | — | integration | Binary JobDataMap via JDBC BLOB (Task 6). |
-| Q_JOB_008 | useProperties string map round-trip | gap | — | integration | JobStore `useProperties=true` string map path (Task 6). |
+| Q_JOB_001 | storeJob / retrieveJob | covered | `com.xugu.quartz.it.XuguJobLifecycleIT#storeAndRetrieveJob_Q_JOB_001` | integration | Entrypoint: addJob + getJobDetail JobDataMap round-trip. Promote to `covered-live` after live PASS. |
+| Q_JOB_002 | storeJob replace / update JobDetail | covered | `com.xugu.quartz.it.XuguJobLifecycleIT#replaceJobDetail_Q_JOB_002` | integration | Entrypoint: addJob replace=true updates JobDetail. Promote to `covered-live` after live PASS. |
+| Q_JOB_003 | deleteJob cascading | covered | `com.xugu.quartz.it.XuguJobLifecycleIT#deleteJobCascading_Q_JOB_003` | integration | Entrypoint: deleteJob removes job + associated triggers. Promote to `covered-live` after live PASS. |
+| Q_JOB_004 | durable job without trigger | covered | `com.xugu.quartz.it.XuguJobLifecycleIT#durableJobWithoutTrigger_Q_JOB_004` | integration | Entrypoint: durable JobDetail persists with no triggers. Promote to `covered-live` after live PASS. |
+| Q_JOB_005 | requestsRecovery flag persist | covered | `com.xugu.quartz.it.XuguJobLifecycleIT#requestsRecoveryFlagPersist_Q_JOB_005` | integration | Entrypoint: requestsRecovery round-trip via JobDetail getter. Promote to `covered-live` after live PASS. |
+| Q_JOB_006 | concurrentExectionDisallowed (nonconcurrent) persist | covered | `com.xugu.quartz.it.XuguJobLifecycleIT#nonconcurrentFlagsPersist_Q_JOB_006` | integration | Entrypoint: RecordingJob annotations → isConcurrentExectionDisallowed / isPersistJobDataAfterExecution. Promote to `covered-live` after live PASS. |
+| Q_JOB_007 | JobDataMap BLOB round-trip | covered | `com.xugu.quartz.it.XuguJobLifecycleIT#jobDataMapBlobRoundTrip_Q_JOB_007` | integration | Entrypoint: Serializable List JobDataMap via JDBC BLOB. Promote to `covered-live` after live PASS. |
+| Q_JOB_008 | useProperties string map round-trip | covered | `com.xugu.quartz.it.XuguJobLifecycleIT#usePropertiesStringMapRoundTrip_Q_JOB_008` | integration | Entrypoint: jobStore.useProperties=true string map path. Promote to `covered-live` after live PASS. |
 
 ### Trigger types (`Q_TRG_*`)
 
@@ -144,8 +144,8 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | status | count |
 |---|---|
-| covered | 4 |
-| gap | 38 |
+| covered | 12 |
+| gap | 30 |
 | **Total rows** | **42** |
 
 Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `covered-live` / `known-limit-documented` / `negative-only` as appropriate.
@@ -156,6 +156,7 @@ Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `co
 
 | Date | Change |
 |---|---|
+| 2026-07-21 | Task 6: Q_JOB_001–008 → `covered` via `XuguJobLifecycleIT` (entrypoint exists; live PASS not proven); summary 12/30 |
 | 2026-07-21 | Task 5 fix: Q_DDL_001–003 demoted to `covered` (entrypoint exists; live PASS not proven); summary 4/38 |
 | 2026-07-21 | Task 5: Q_DDL_001–003 entrypoints via `XuguSchemaIT` (status corrected to `covered`) |
 | 2026-07-21 | Initial matrix SSOT — 42 rows, Task 2 unit coverage for Q_CFG_001 / Q_DDL_001 |
