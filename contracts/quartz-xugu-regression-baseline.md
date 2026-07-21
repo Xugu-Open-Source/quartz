@@ -1,0 +1,159 @@
+# Quartz × Xugu — Regression Baseline Matrix (SSOT)
+
+> **Status:** Published (baseline seed)  
+> **Date:** 2026-07-21  
+> **Public contract:** [`xugu-quartz-dialect.contract.md`](xugu-quartz-dialect.contract.md)  
+> **Design reference:** [`docs/superpowers/specs/2026-07-21-xugu-quartz-dialect-design.md`](../docs/superpowers/specs/2026-07-21-xugu-quartz-dialect-design.md)
+
+Row-level truth for Quartz **2.3.2 JDBC JobStore** on XuguDB. Update this file as tasks wire entrypoints; do not duplicate matrix state elsewhere.
+
+---
+
+## Status vocabulary
+
+| status | Meaning |
+|---|---|
+| `covered` | Automated entrypoint exists (unit / IT / demo) |
+| `covered-live` | Live gated IT or demo **PASS** on real XuguDB |
+| `known-limit-documented` | Wired or explicitly limited; documented + negative/waiver evidence |
+| `gap` | Missing entrypoint or missing live proof on an in-scope row |
+| `negative-only` | Explicit non-support / deferred — must not claim support |
+
+---
+
+## Gate vocabulary
+
+| gate | Requirement |
+|---|---|
+| **unit** | Default `mvn test` — offline, always required |
+| **integration** | Real XuguDB; `XUGU_RUN_IT=true` or `-Dxugu.run.integration=true`; unreachable DB → **skip**, never fake-green |
+| **user** | `demo-spring-boot` automatable + documented manual checklist |
+| **negative** | Asserts documented non-support |
+
+---
+
+## Matrix
+
+Columns: `matrix_id | capability | status | entrypoint | gate | notes`
+
+### DDL / Schema (`Q_DDL_*`)
+
+| matrix_id | capability | status | entrypoint | gate | notes |
+|---|---|---|---|---|---|
+| Q_DDL_001 | Create all QRTZ_* tables from tables_xugu.sql | covered | `com.xugu.quartz.XuguSchemaResourceTest` | unit | Offline: classpath resource + 11 table names in SQL (Task 2). Live apply → Task 5. |
+| Q_DDL_002 | BOOLEAN / BIGINT types accepted by Xugu | gap | — | integration | Requires live DDL apply + column metadata query (Task 5). |
+| Q_DDL_003 | FK relationships intact | gap | — | integration | Requires live apply + imported-keys check QRTZ_TRIGGERS → QRTZ_JOB_DETAILS (Task 5). |
+
+### Job lifecycle (`Q_JOB_*`)
+
+| matrix_id | capability | status | entrypoint | gate | notes |
+|---|---|---|---|---|---|
+| Q_JOB_001 | storeJob / retrieveJob | gap | — | integration | JobStoreTX round-trip on Xugu (Task 6). |
+| Q_JOB_002 | storeJob replace / update JobDetail | gap | — | integration | Replace existing JobDetail (Task 6). |
+| Q_JOB_003 | deleteJob cascading | gap | — | integration | deleteJob removes triggers (Task 6). |
+| Q_JOB_004 | durable job without trigger | gap | — | integration | Durable flag persist without triggers (Task 6). |
+| Q_JOB_005 | requestsRecovery flag persist | gap | — | integration | requestsRecovery column round-trip (Task 6). |
+| Q_JOB_006 | concurrentExectionDisallowed (nonconcurrent) persist | gap | — | integration | isNonconcurrent / isUpdateData flags (Task 6). |
+| Q_JOB_007 | JobDataMap BLOB round-trip | gap | — | integration | Binary JobDataMap via JDBC BLOB (Task 6). |
+| Q_JOB_008 | useProperties string map round-trip | gap | — | integration | JobStore `useProperties=true` string map path (Task 6). |
+
+### Trigger types (`Q_TRG_*`)
+
+| matrix_id | capability | status | entrypoint | gate | notes |
+|---|---|---|---|---|---|
+| Q_TRG_001 | SimpleTrigger persist/fire schedule | gap | — | integration | Store, load, schedule SimpleTrigger (Task 7). |
+| Q_TRG_002 | CronTrigger persist | gap | — | integration | Cron expression round-trip (Task 7). |
+| Q_TRG_003 | CalendarIntervalTrigger persist | gap | — | integration | CalendarIntervalTrigger CRUD (Task 7). |
+| Q_TRG_004 | DailyTimeIntervalTrigger persist | gap | — | integration | DailyTimeIntervalTrigger CRUD (Task 7). |
+| Q_TRG_005 | BlobTrigger persist | gap | — | integration | BlobTrigger CRUD (Task 7). |
+| Q_TRG_006 | trigger state transitions (WAITING/PAUSED/…) | gap | — | integration | Pause/resume/state columns (Task 7). |
+| Q_TRG_007 | replace trigger for job | gap | — | integration | Reschedule / replace trigger on job (Task 7). |
+
+### Calendar (`Q_CAL_*`)
+
+| matrix_id | capability | status | entrypoint | gate | notes |
+|---|---|---|---|---|---|
+| Q_CAL_001 | store/retrieve/remove Calendar | gap | — | integration | QRTZ_CALENDARS CRUD (Task 8). |
+| Q_CAL_002 | calendar bound to trigger excludes fire | gap | — | integration | Trigger calendarName excludes fire times (Task 8). |
+
+### Pause / resume (`Q_PSE_*`)
+
+| matrix_id | capability | status | entrypoint | gate | notes |
+|---|---|---|---|---|---|
+| Q_PSE_001 | pause/resume job | gap | — | integration | pauseJob / resumeJob (Task 9). |
+| Q_PSE_002 | pause/resume trigger | gap | — | integration | pauseTrigger / resumeTrigger (Task 9). |
+| Q_PSE_003 | pause/resume trigger group | gap | — | integration | pauseTriggers / resumeTriggers by group (Task 9). |
+
+### Scheduling execution (`Q_EXE_*`)
+
+| matrix_id | capability | status | entrypoint | gate | notes |
+|---|---|---|---|---|---|
+| Q_EXE_001 | job executes and FiredTriggers bookkeeping | gap | — | integration | Fire + QRTZ_FIRED_TRIGGERS rows (Task 10). |
+| Q_EXE_002 | @DisallowConcurrentExecution respected | gap | — | integration | Concurrent fire blocked (Task 10). |
+
+### Misfire (`Q_MIS_*`)
+
+| matrix_id | capability | status | entrypoint | gate | notes |
+|---|---|---|---|---|---|
+| Q_MIS_001 | misfire instruction applied after threshold | gap | — | integration | Misfire threshold + instruction path (Task 10). |
+
+### Cluster / locks (`Q_CLU_*`)
+
+| matrix_id | capability | status | entrypoint | gate | notes |
+|---|---|---|---|---|---|
+| Q_CLU_001 | QRTZ_LOCKS rows usable | gap | — | integration | Lock acquire/release via JobStore (Task 10). |
+| Q_CLU_002 | scheduler state check-in | gap | — | integration | QRTZ_SCHEDULER_STATE check-in (Task 10). |
+| Q_CLU_003 | two schedulers same tables cluster mode | gap | — | integration | Dual-instance cluster against shared tables (Task 10). |
+
+### JobStore modes (`Q_JST_*`)
+
+| matrix_id | capability | status | entrypoint | gate | notes |
+|---|---|---|---|---|---|
+| Q_JST_001 | JobStoreTX standalone | gap | — | integration | Standalone JobStoreTX + XuguDelegate (Task 11). |
+| Q_JST_002 | Spring LocalDataSourceJobStore path (demo) | gap | — | user | demo-spring-boot JDBC JobStore path (Task 12). |
+
+### Config contract (`Q_CFG_*`)
+
+| matrix_id | capability | status | entrypoint | gate | notes |
+|---|---|---|---|---|---|
+| Q_CFG_001 | XuguDelegate FQCN configurable | covered | `com.xugu.quartz.XuguDelegateTest` | unit | Offline: extends StdJDBCDelegate + stable FQCN (Task 2). Live JobStore wiring → Task 11. |
+| Q_CFG_002 | platform=xugu resolves schema resource | gap | — | user | Spring `jdbc.platform=xugu` resolves dialect jar SQL (Task 12). |
+| Q_CFG_003 | tablePrefix honored | gap | — | unit | JobStore tablePrefix property (Task 11 unit + IT). |
+
+### User path — demo (`Q_USR_*`)
+
+| matrix_id | capability | status | entrypoint | gate | notes |
+|---|---|---|---|---|---|
+| Q_USR_001 | demo create simple job | gap | — | user | DemoTaskLifecycleIT create (Task 12). |
+| Q_USR_002 | demo pause job | gap | — | user | Demo pause API (Task 12). |
+| Q_USR_003 | demo resume job | gap | — | user | Demo resume API (Task 12). |
+| Q_USR_004 | demo update/reschedule | gap | — | user | Demo reschedule trigger (Task 12). |
+| Q_USR_005 | demo delete job | gap | — | user | Demo delete job (Task 12). |
+| Q_USR_006 | demo global listeners observable | gap | — | user | SchedulerListener / JobListener flags (Task 12). |
+
+### Negative — explicit non-support (`Q_NEG_*`)
+
+| matrix_id | capability | status | entrypoint | gate | notes |
+|---|---|---|---|---|---|
+| Q_NEG_001 | RAMJobStore not claimed | gap | — | negative | Contract + test assert JDBC path only (Task 13). |
+| Q_NEG_002 | Terracotta not claimed | gap | — | negative | Contract + test assert no Terracotta claim (Task 13). |
+
+---
+
+## Summary (Task 3 seed)
+
+| status | count |
+|---|---|
+| covered | 2 |
+| gap | 40 |
+| **Total rows** | **42** |
+
+Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `covered-live` / `known-limit-documented` / `negative-only` as appropriate.
+
+---
+
+## Document history
+
+| Date | Change |
+|---|---|
+| 2026-07-21 | Initial matrix SSOT — 42 rows, Task 2 unit coverage for Q_CFG_001 / Q_DDL_001 |
