@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: ${XUGU_JDBC_URL:jdbc:xugu://127.0.0.1:5138/quartz_it?compatiblemode=NONE}
+    username: ${XUGU_USER:SYSDBA}
+    password: ${XUGU_PASSWORD:SYSDBA}
+    driver-class-name: com.xugu.cloudjdbc.Driver
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: NEVER
+      platform: xugu
+    properties:
+      org.quartz.scheduler.instanceName: XuguQuartzDemo
+      org.quartz.jobStore.driverDelegateClass: com.xugu.quartz.XuguDelegate
+      org.quartz.jobStore.isClustered: false
+      org.quartz.threadPool.threadCount: 5
+
+logging:
+  level:
+    root: INFO
+    com.xugu.quartz.demo: INFO

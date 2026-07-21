@@ -110,26 +110,26 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
 | Q_JST_001 | JobStoreTX standalone | covered | `com.xugu.quartz.it.XuguJobLifecycleIT#storeAndRetrieveJob_Q_JOB_001` | integration | Representative gated IT via `QuartzSchedulerTestSupport` (`jobStore.class=JobStoreTX` + XuguDelegate). Promote to `covered-live` after live PASS. |
-| Q_JST_002 | Spring LocalDataSourceJobStore path (demo) | gap | — | user | demo-spring-boot JDBC JobStore path (Task 12). |
+| Q_JST_002 | Spring LocalDataSourceJobStore path (demo) | covered | `com.xugu.quartz.demo.it.DemoTaskLifecycleIT#springJdbcJobStore_Q_JST_002` | user | Spring Boot JDBC JobStore (LocalDataSourceJobStore). Promote to `covered-live` after live PASS. |
 
 ### Config contract (`Q_CFG_*`)
 
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
 | Q_CFG_001 | XuguDelegate FQCN configurable | covered | `com.xugu.quartz.XuguJobStoreConfigTest#driverDelegateClass_Q_CFG_001` | unit | Offline JobStoreTX set/get `driverDelegateClass` (Task 11); inheritance/FQCN still in `XuguDelegateTest`. |
-| Q_CFG_002 | platform=xugu resolves schema resource | gap | — | user | Spring `jdbc.platform=xugu` resolves dialect jar SQL (Task 12). |
+| Q_CFG_002 | platform=xugu resolves schema resource | covered | `com.xugu.quartz.demo.DemoOfflineSmokeTest#platformXuguSchemaResourceVisible_Q_CFG_002` | user | Offline classpath assert `tables_xugu.sql`; live IT also asserts. Promote to `covered-live` after live PASS. |
 | Q_CFG_003 | tablePrefix honored | covered | `com.xugu.quartz.XuguJobStoreConfigTest#tablePrefixHonored_Q_CFG_003` | unit | Offline JobStoreTX `tablePrefix` set/get (Task 11). Live prefix usage via IT support props. |
 
 ### User path — demo (`Q_USR_*`)
 
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
-| Q_USR_001 | demo create simple job | gap | — | user | DemoTaskLifecycleIT create (Task 12). |
-| Q_USR_002 | demo pause job | gap | — | user | Demo pause API (Task 12). |
-| Q_USR_003 | demo resume job | gap | — | user | Demo resume API (Task 12). |
-| Q_USR_004 | demo update/reschedule | gap | — | user | Demo reschedule trigger (Task 12). |
-| Q_USR_005 | demo delete job | gap | — | user | Demo delete job (Task 12). |
-| Q_USR_006 | demo global listeners observable | gap | — | user | SchedulerListener / JobListener flags (Task 12). |
+| Q_USR_001 | demo create simple job | covered | `com.xugu.quartz.demo.it.DemoTaskLifecycleIT#createSimpleJob_Q_USR_001` | user | TaskService create. Promote to `covered-live` after live PASS. |
+| Q_USR_002 | demo pause job | covered | `com.xugu.quartz.demo.it.DemoTaskLifecycleIT#pauseJob_Q_USR_002` | user | TaskService pause. Promote to `covered-live` after live PASS. |
+| Q_USR_003 | demo resume job | covered | `com.xugu.quartz.demo.it.DemoTaskLifecycleIT#resumeJob_Q_USR_003` | user | TaskService resume. Promote to `covered-live` after live PASS. |
+| Q_USR_004 | demo update/reschedule | covered | `com.xugu.quartz.demo.it.DemoTaskLifecycleIT#reschedule_Q_USR_004` | user | TaskService reschedule interval. Promote to `covered-live` after live PASS. |
+| Q_USR_005 | demo delete job | covered | `com.xugu.quartz.demo.it.DemoTaskLifecycleIT#deleteJob_Q_USR_005` | user | TaskService delete. Promote to `covered-live` after live PASS. |
+| Q_USR_006 | demo global listeners observable | covered | `com.xugu.quartz.demo.it.DemoTaskLifecycleIT#globalTriggerListenerObservable_Q_USR_006` | user | DemoTriggerListener fire flag. Promote to `covered-live` after live PASS. |
 
 ### Negative — explicit non-support (`Q_NEG_*`)
 
@@ -144,8 +144,8 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | status | count |
 |---|---|
-| covered | 32 |
-| gap | 10 |
+| covered | 40 |
+| gap | 2 |
 | **Total rows** | **42** |
 
 Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `covered-live` / `known-limit-documented` / `negative-only` as appropriate.
@@ -156,6 +156,7 @@ Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `co
 
 | Date | Change |
 |---|---|
+| 2026-07-21 | Task 12: Q_USR_001–006 + Q_JST_002 + Q_CFG_002 → `covered` via demo-spring-boot (not `covered-live`); summary 40/2 |
 | 2026-07-21 | Task 11 review fix: Q_JST_001 entrypoint → `XuguJobLifecycleIT#storeAndRetrieveJob_Q_JOB_001` (`Class#method`) |
 | 2026-07-21 | Task 11: Q_CFG_001/003 → `covered` via `XuguJobStoreConfigTest`; Q_JST_001 → `covered` via JobStoreTX in IT support (not `covered-live`); summary 32/10 |
 | 2026-07-21 | Task 10: Q_CLU_001–003 → `covered` via `XuguClusterIT` (entrypoint exists; live PASS not proven); summary 30/12 |
