@@ -44,9 +44,29 @@ class XuguClusterIT {
 
     @Test
     void locksRowsUsable_Q_CLU_001() throws Exception {
-        Scheduler sched = QuartzSchedulerTestSupport.startFresh("cluster-locks-001", true);
+        // StdRowLockSemaphore inserts lock rows lazily on first acquire:
+        // cluster check-in → STATE_ACCESS; store/acquire triggers → TRIGGER_ACCESS.
+        final String schedName = "cluster-locks-001";
+        Scheduler sched = QuartzSchedulerTestSupport.startFresh(schedName, true);
         try {
-            Set<String> locks = listLockNames("cluster-locks-001");
+            JobDetail job = JobBuilder.newJob(RecordingJob.class)
+                    .withIdentity("clu-lock-job", "clu")
+                    .build();
+            Trigger trigger = TriggerBuilder.newTrigger()
+                    .withIdentity("clu-lock-trg", "clu")
+                    .forJob(job)
+                    .startAt(new Date(System.currentTimeMillis() + 60_000L))
+                    .withSchedule(SimpleScheduleBuilder.simpleSchedule().withRepeatCount(0))
+                    .build();
+            // scheduleJob acquires TRIGGER_ACCESS (lockOnInsert); proves QRTZ_LOCKS usable.
+            sched.scheduleJob(job, trigger);
+
+            spinUntil(() -> {
+                Set<String> names = listLockNames(schedName);
+                return names.contains(LOCK_STATE_ACCESS) && names.contains(LOCK_TRIGGER_ACCESS);
+            }, "QRTZ_LOCKS missing STATE_ACCESS/TRIGGER_ACCESS after clustered JobStore used locks");
+
+            Set<String> locks = listLockNames(schedName);
             assertTrue(locks.contains(LOCK_STATE_ACCESS),
                     "expected STATE_ACCESS lock row, got " + locks);
             assertTrue(locks.contains(LOCK_TRIGGER_ACCESS),

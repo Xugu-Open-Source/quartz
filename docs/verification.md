@@ -13,7 +13,7 @@ mvn -q test
 Includes dialect unit tests + gated IT (skipped when gate off) + demo offline smoke.  
 `DemoTaskLifecycleIT` disabled offline via `@EnabledIf`.
 
-## Live (lab XuguDB, 2026-07-21)
+## Live (lab XuguDB, 2026-07-21) — GREEN
 
 **TCP probes (all succeeded):**
 
@@ -34,41 +34,49 @@ XUGU_PASSWORD=<lab>
 XUGU_RUN_IT=true
 ```
 
-**Command:**
+### Dialect module
 
 ```text
 mvn -pl dialect test "-Dxugu.run.integration=true"
-→ BUILD FAILURE
-→ Tests run: 35, Failures: 1, Errors: 0, Skipped: 0
+→ BUILD SUCCESS
+→ Tests run: 35, Failures: 0, Errors: 0, Skipped: 0
 ```
 
-IT connected to real DB (not skipped). Breakdown: 34 passed, 1 failed.
+### Demo module
 
-**Failure:**
+```text
+mvn -pl demo-spring-boot -am test "-Dxugu.run.integration=true"
+→ BUILD SUCCESS
+→ dialect: Tests run: 35, Failures: 0, Errors: 0, Skipped: 0
+→ demo-spring-boot: Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+  (DemoOfflineSmokeTest 3 + DemoTaskLifecycleIT 8)
+```
 
-- `com.xugu.quartz.it.XuguClusterIT.locksRowsUsable_Q_CLU_001`
-- Root cause: expected `TRIGGER_ACCESS` lock row in `QRTZ_LOCKS`, observed only `[STATE_ACCESS]`
-  (`AssertionFailedError` at line 52)
+### Q_CLU_001 fix (same day)
 
-**Not run:** full reactor / `demo-spring-boot` live IT (blocked by dialect module failure).
+**Earlier failure:** `XuguClusterIT.locksRowsUsable_Q_CLU_001` expected `TRIGGER_ACCESS` immediately after clustered `start()`, observed only `[STATE_ACCESS]`.
+
+**Root cause:** `StdRowLockSemaphore` inserts lock rows lazily on first acquire. Cluster check-in inserts `STATE_ACCESS`; `TRIGGER_ACCESS` appears only after a trigger-path lock (e.g. `scheduleJob` with `lockOnInsert`).
+
+**Fix:** After clustered start, `scheduleJob` a far-future one-shot job to force `TRIGGER_ACCESS`, then spin-wait until both standard lock rows exist in `QRTZ_LOCKS`.
+
+**Matrix:** 38 integration/user rows promoted to `covered-live`; unit-only `Q_CFG_001` / `Q_CFG_003` remain `covered`. See `contracts/quartz-xugu-regression-baseline.md`.
 
 **Earlier probe (obsolete for this lab):** `*:5138` unreachable — superseded by 5287/5288/5289 above.
-
-**Matrix note:** Do **not** promote rows to `covered-live` until the live dialect suite is green (Q_CLU_001 still failing).
 
 ## Design §10 checklist
 
 | Item | Status |
 |---|---|
-| Parent + dialect + demo modules build | PASS (offline) |
+| Parent + dialect + demo modules build | PASS (offline + live) |
 | tables_xugu.sql parity with v2.3.2-xugu | PASS (DDL body match; header documents XuguDelegate) |
 | XuguDelegate published | PASS |
 | contracts published | PASS |
-| regression matrix domains | PASS (entrypoints; live→covered-live blocked by Q_CLU_001) |
+| regression matrix domains | PASS (38 `covered-live` on node1; 2 unit `covered`; 2 `negative-only`) |
 | Unit tests offline | PASS |
-| Gated IT suite present | PARTIAL LIVE — 34/35 pass on node1; 1 fail (Q_CLU_001) |
-| Demo user path | PASS offline mocks; live IT not re-run (dialect gate failed) |
-| Zero unexplained gap | PASS (Q_TRG_005 known-limit documented) |
+| Gated IT suite present | PASS LIVE — dialect 35/35 on node1 |
+| Demo user path | PASS LIVE — demo 11/11 on node1 |
+| Zero unexplained gap | PASS (Q_TRG_005 CustomBlobTrigger path documented) |
 | No upstream Quartz sources vendored | PASS |
 
-**Human Gate:** Re-run live suite after Q_CLU_001 fix; only then promote matrix rows to `covered-live`.
+**Human Gate:** Live suite green on node1; matrix rows promoted only where live PASS was proven.
