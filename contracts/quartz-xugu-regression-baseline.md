@@ -73,16 +73,16 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
-| Q_CAL_001 | store/retrieve/remove Calendar | gap | — | integration | QRTZ_CALENDARS CRUD (Task 8). |
-| Q_CAL_002 | calendar bound to trigger excludes fire | gap | — | integration | Trigger calendarName excludes fire times (Task 8). |
+| Q_CAL_001 | store/retrieve/remove Calendar | covered | `com.xugu.quartz.it.XuguCalendarAndPauseIT#calendarStoreRetrieveRemove_Q_CAL_001` | integration | HolidayCalendar add/get/delete via JobStore. Promote to `covered-live` after live PASS. |
+| Q_CAL_002 | calendar bound to trigger excludes fire | covered | `com.xugu.quartz.it.XuguCalendarAndPauseIT#calendarBoundToCronSkipsExcluded_Q_CAL_002` | integration | Cron + modifiedByCalendar skips excluded noon. Promote to `covered-live` after live PASS. |
 
 ### Pause / resume (`Q_PSE_*`)
 
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
-| Q_PSE_001 | pause/resume job | gap | — | integration | pauseJob / resumeJob (Task 9). |
-| Q_PSE_002 | pause/resume trigger | gap | — | integration | pauseTrigger / resumeTrigger (Task 9). |
-| Q_PSE_003 | pause/resume trigger group | gap | — | integration | pauseTriggers / resumeTriggers by group (Task 9). |
+| Q_PSE_001 | pause/resume job | covered | `com.xugu.quartz.it.XuguCalendarAndPauseIT#pauseResumeJob_Q_PSE_001` | integration | pauseJob / resumeJob → trigger PAUSED/NORMAL. Promote to `covered-live` after live PASS. |
+| Q_PSE_002 | pause/resume trigger | covered | `com.xugu.quartz.it.XuguCalendarAndPauseIT#pauseResumeTrigger_Q_PSE_002` | integration | pauseTrigger / resumeTrigger. Promote to `covered-live` after live PASS. |
+| Q_PSE_003 | pause/resume trigger group | covered | `com.xugu.quartz.it.XuguCalendarAndPauseIT#pauseResumeTriggerGroup_Q_PSE_003` | integration | pauseTriggers/resumeTriggers(GroupMatcher). Promote to `covered-live` after live PASS. |
 
 ### Scheduling execution (`Q_EXE_*`)
 
@@ -144,8 +144,8 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | status | count |
 |---|---|
-| covered | 19 |
-| gap | 23 |
+| covered | 24 |
+| gap | 18 |
 | **Total rows** | **42** |
 
 Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `covered-live` / `known-limit-documented` / `negative-only` as appropriate.
@@ -156,6 +156,7 @@ Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `co
 
 | Date | Change |
 |---|---|
+| 2026-07-21 | Task 8: Q_CAL_001–002 + Q_PSE_001–003 → `covered` via `XuguCalendarAndPauseIT` (entrypoint exists; live PASS not proven); summary 24/18 |
 | 2026-07-21 | Task 7: Q_TRG_001–007 → `covered` via `XuguTriggerTypesIT` (entrypoint exists; live PASS not proven; Blob via CustomBlobTrigger); summary 19/23 |
 | 2026-07-21 | Task 6: Q_JOB_001–008 → `covered` via `XuguJobLifecycleIT` (entrypoint exists; live PASS not proven); summary 12/30 |
 | 2026-07-21 | Task 5 fix: Q_DDL_001–003 demoted to `covered` (entrypoint exists; live PASS not proven); summary 4/38 |
