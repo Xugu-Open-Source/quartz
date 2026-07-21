@@ -1,11 +1,14 @@
 # Quartz × Xugu — Regression Baseline Matrix (SSOT)
 
-> **Status:** Published (baseline seed)  
+> **Status:** Baseline closed (entrypoint coverage; live promotion pending)  
 > **Date:** 2026-07-21  
 > **Public contract:** [`xugu-quartz-dialect.contract.md`](xugu-quartz-dialect.contract.md)  
-> **Design reference:** [`docs/superpowers/specs/2026-07-21-xugu-quartz-dialect-design.md`](../docs/superpowers/specs/2026-07-21-xugu-quartz-dialect-design.md)
+> **Design reference:** [`docs/superpowers/specs/2026-07-21-xugu-quartz-dialect-design.md`](../docs/superpowers/specs/2026-07-21-xugu-quartz-dialect-design.md)  
+> **Verify runbook:** [`docs/user-guide/03-verify.md`](../docs/user-guide/03-verify.md)
 
-Row-level truth for Quartz **2.3.2 JDBC JobStore** on XuguDB. Update this file as tasks wire entrypoints; do not duplicate matrix state elsewhere.
+Row-level truth for Quartz **2.3.2 JDBC JobStore** on XuguDB. This file is the SSOT; do not duplicate matrix state elsewhere.
+
+**Baseline (Task 14):** every design §4 in-scope row is `covered` or `negative-only`. **Zero `gap`.** No row may be inventively marked `covered-live` without a proven live PASS.
 
 ---
 
@@ -13,11 +16,30 @@ Row-level truth for Quartz **2.3.2 JDBC JobStore** on XuguDB. Update this file a
 
 | status | Meaning |
 |---|---|
-| `covered` | Automated entrypoint exists (unit / IT / demo) |
-| `covered-live` | Live gated IT or demo **PASS** on real XuguDB |
+| `covered` | Automated entrypoint exists (unit / IT / demo) — **does not** imply live DB PASS |
+| `covered-live` | Live gated IT or demo **PASS** on real XuguDB (gate on; not skip) |
 | `known-limit-documented` | Wired or explicitly limited; documented + negative/waiver evidence |
-| `gap` | Missing entrypoint or missing live proof on an in-scope row |
-| `negative-only` | Explicit non-support / deferred — must not claim support |
+| `gap` | Missing entrypoint or missing live proof on an in-scope row — **must be zero** for baseline done |
+| `negative-only` | Explicit non-support / deferred — must not claim support (`Q_NEG_*` only) |
+
+---
+
+## Promoting to `covered-live` (required)
+
+Do **not** elevate any row from `covered` → `covered-live` unless **all** of the following are true:
+
+1. Gate enabled: `XUGU_RUN_IT=true` **or** Maven `-Dxugu.run.integration=true` (see `XuguITGate` / demo `XuguIntegrationGate`).
+2. Real XuguDB reachable; the named entrypoint method **PASS**es (assertion success), not skip.
+3. Evidence recorded in the matrix notes / document history for that promotion.
+
+Offline `mvn test` (gate off) and “DB unreachable → skip” are **never** sufficient for `covered-live`.
+
+```bash
+# Live prove (example; see docs/user-guide/03-verify.md)
+XUGU_RUN_IT=true mvn -q test
+# or:
+mvn -q test -Dxugu.run.integration=true
+```
 
 ---
 
@@ -140,16 +162,20 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 ---
 
-## Summary (Task 3 seed)
+## Summary (Task 14 — baseline closed)
 
 | status | count |
 |---|---|
 | covered | 40 |
-| negative-only | 2 |
-| gap | 0 |
+| covered-live | 0 |
+| known-limit-documented | 0 |
+| negative-only | 2 (`Q_NEG_001`, `Q_NEG_002`) |
+| gap | **0** |
 | **Total rows** | **42** |
 
-Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `covered-live` / `known-limit-documented` / `negative-only` as appropriate.
+**Design §4 domains covered:** DDL, Job lifecycle, Trigger types, Calendar, Pause/resume, Execution, Misfire, Cluster/locks, JobStore modes, Config contract, User path (demo), Negative rows.
+
+Baseline entrypoint closure: zero unexplained `gap`; in-scope rows are `covered` or `negative-only`. Live elevation to `covered-live` remains **deferred** until `XUGU_RUN_IT` / `-Dxugu.run.integration=true` against a real XuguDB yields PASS (see section above).
 
 ---
 
@@ -157,6 +183,7 @@ Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `co
 
 | Date | Change |
 |---|---|
+| 2026-07-21 | Task 14: close matrix audit — document `covered-live` promotion requires live gate PASS; summary 40 covered / 0 covered-live / 2 negative-only / 0 gap |
 | 2026-07-21 | Task 13: Q_NEG_001/002 → `negative-only` (documented non-claims); summary 40 covered / 2 negative-only / 0 gap |
 | 2026-07-21 | Task 12: Q_USR_001–006 + Q_JST_002 + Q_CFG_002 → `covered` via demo-spring-boot (not `covered-live`); summary 40/2 |
 | 2026-07-21 | Task 11 review fix: Q_JST_001 entrypoint → `XuguJobLifecycleIT#storeAndRetrieveJob_Q_JOB_001` (`Class#method`) |
