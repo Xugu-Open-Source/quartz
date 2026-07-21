@@ -101,9 +101,9 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
-| Q_CLU_001 | QRTZ_LOCKS rows usable | gap | — | integration | Lock acquire/release via JobStore (Task 10). |
-| Q_CLU_002 | scheduler state check-in | gap | — | integration | QRTZ_SCHEDULER_STATE check-in (Task 10). |
-| Q_CLU_003 | two schedulers same tables cluster mode | gap | — | integration | Dual-instance cluster against shared tables (Task 10). |
+| Q_CLU_001 | QRTZ_LOCKS rows usable | covered | `com.xugu.quartz.it.XuguClusterIT#locksRowsUsable_Q_CLU_001` | integration | Clustered JobStore seeds STATE_ACCESS + TRIGGER_ACCESS in QRTZ_LOCKS. Promote to `covered-live` after live PASS. |
+| Q_CLU_002 | scheduler state check-in | covered | `com.xugu.quartz.it.XuguClusterIT#schedulerStateCheckIn_Q_CLU_002` | integration | Clustered start → QRTZ_SCHEDULER_STATE instance row. Promote to `covered-live` after live PASS. |
+| Q_CLU_003 | two schedulers same tables cluster mode | covered | `com.xugu.quartz.it.XuguClusterIT#dualClusteredSchedulersExclusiveFire_Q_CLU_003` | integration | Dual AUTO instances same sched name; both check in; one-shot fires once. Promote to `covered-live` after live PASS. |
 
 ### JobStore modes (`Q_JST_*`)
 
@@ -144,8 +144,8 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | status | count |
 |---|---|
-| covered | 27 |
-| gap | 15 |
+| covered | 30 |
+| gap | 12 |
 | **Total rows** | **42** |
 
 Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `covered-live` / `known-limit-documented` / `negative-only` as appropriate.
@@ -156,6 +156,7 @@ Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `co
 
 | Date | Change |
 |---|---|
+| 2026-07-21 | Task 10: Q_CLU_001–003 → `covered` via `XuguClusterIT` (entrypoint exists; live PASS not proven); summary 30/12 |
 | 2026-07-21 | Task 9: Q_EXE_001–002 + Q_MIS_001 → `covered` via `XuguExecutionMisfireIT` (entrypoint exists; live PASS not proven); summary 27/15 |
 | 2026-07-21 | Task 8: Q_CAL_001–002 + Q_PSE_001–003 → `covered` via `XuguCalendarAndPauseIT` (entrypoint exists; live PASS not proven); summary 24/18 |
 | 2026-07-21 | Task 7: Q_TRG_001–007 → `covered` via `XuguTriggerTypesIT` (entrypoint exists; live PASS not proven; Blob via CustomBlobTrigger); summary 19/23 |
