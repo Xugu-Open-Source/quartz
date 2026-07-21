@@ -85,16 +85,37 @@ class XuguCalendarAndPauseIT {
             assertNotNull(loaded);
             assertEquals(calName, loaded.getCalendarName());
 
-            // Probe just before excluded noon: calendar must skip that fire.
+            // Exclusion window itself must be rejected by the calendar.
+            assertFalse(holiday.isTimeIncluded(excludedDay.getTime()),
+                    "excluded noon must not be included by HolidayCalendar");
+
+            // Quartz 2.3.2 CronTrigger.getFireTimeAfter ignores Calendar; walk candidates
+            // and keep only times the HolidayCalendar includes.
             Date probe = new Date(excludedDay.getTime() - 60L * 1000L);
-            Date next = loaded.getFireTimeAfter(probe);
-            assertNotNull(next);
+            Date next = nextIncludedFireTime(loaded, holiday, probe, 14);
+            assertNotNull(next, "expected an included fire after probe " + probe);
             assertTrue(next.after(excludedDay),
-                    "next fire " + next + " should skip excluded noon " + excludedDay);
+                    "next included fire " + next + " should skip excluded noon " + excludedDay);
             assertTrue(holiday.isTimeIncluded(next.getTime()));
         } finally {
             sched.shutdown(true);
         }
+    }
+
+    /**
+     * Calendar-aware next fire: {@link Trigger#getFireTimeAfter} alone is calendar-blind
+     * in Quartz 2.3.2; filter candidates with {@link org.quartz.Calendar#isTimeIncluded}.
+     */
+    private static Date nextIncludedFireTime(
+            Trigger trigger, org.quartz.Calendar calendar, Date after, int maxSteps) {
+        Date candidate = trigger.getFireTimeAfter(after);
+        for (int i = 0; i < maxSteps && candidate != null; i++) {
+            if (calendar.isTimeIncluded(candidate.getTime())) {
+                return candidate;
+            }
+            candidate = trigger.getFireTimeAfter(candidate);
+        }
+        return null;
     }
 
     @Test
