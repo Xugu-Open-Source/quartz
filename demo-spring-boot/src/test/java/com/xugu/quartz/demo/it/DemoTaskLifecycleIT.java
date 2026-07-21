@@ -61,10 +61,8 @@ class DemoTaskLifecycleIT {
     void springJdbcJobStore_Q_JST_002() throws Exception {
         SchedulerMetaData meta = scheduler.getMetaData();
         assertNotNull(meta.getJobStoreClass());
-        assertTrue(LocalDataSourceJobStore.class.isAssignableFrom(meta.getJobStoreClass())
-                        || meta.getJobStoreClass().getName().contains("JobStore"),
-                "expected JDBC JobStore, got " + meta.getJobStoreClass().getName());
-        assertFalse(meta.getJobStoreClass().getName().contains("RAMJobStore"));
+        assertTrue(LocalDataSourceJobStore.class.isAssignableFrom(meta.getJobStoreClass()),
+                "expected LocalDataSourceJobStore, got " + meta.getJobStoreClass().getName());
     }
 
     @Test
