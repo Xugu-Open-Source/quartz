@@ -61,13 +61,13 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
-| Q_TRG_001 | SimpleTrigger persist/fire schedule | gap | — | integration | Store, load, schedule SimpleTrigger (Task 7). |
-| Q_TRG_002 | CronTrigger persist | gap | — | integration | Cron expression round-trip (Task 7). |
-| Q_TRG_003 | CalendarIntervalTrigger persist | gap | — | integration | CalendarIntervalTrigger CRUD (Task 7). |
-| Q_TRG_004 | DailyTimeIntervalTrigger persist | gap | — | integration | DailyTimeIntervalTrigger CRUD (Task 7). |
-| Q_TRG_005 | BlobTrigger persist | gap | — | integration | BlobTrigger CRUD (Task 7). |
-| Q_TRG_006 | trigger state transitions (WAITING/PAUSED/…) | gap | — | integration | Pause/resume/state columns (Task 7). |
-| Q_TRG_007 | replace trigger for job | gap | — | integration | Reschedule / replace trigger on job (Task 7). |
+| Q_TRG_001 | SimpleTrigger persist/fire schedule | covered | `com.xugu.quartz.it.XuguTriggerTypesIT#simpleTriggerRoundTrip_Q_TRG_001` | integration | Entrypoint: SimpleTrigger repeatCount/interval round-trip. Promote to `covered-live` after live PASS. |
+| Q_TRG_002 | CronTrigger persist | covered | `com.xugu.quartz.it.XuguTriggerTypesIT#cronTriggerRoundTrip_Q_TRG_002` | integration | Entrypoint: Cron expression + TimeZone round-trip. Promote to `covered-live` after live PASS. |
+| Q_TRG_003 | CalendarIntervalTrigger persist | covered | `com.xugu.quartz.it.XuguTriggerTypesIT#calendarIntervalTriggerRoundTrip_Q_TRG_003` | integration | Entrypoint: CalendarInterval interval unit/value round-trip. Promote to `covered-live` after live PASS. |
+| Q_TRG_004 | DailyTimeIntervalTrigger persist | covered | `com.xugu.quartz.it.XuguTriggerTypesIT#dailyTimeIntervalTriggerRoundTrip_Q_TRG_004` | integration | Entrypoint: days-of-week + TimeOfDay round-trip. Promote to `covered-live` after live PASS. |
+| Q_TRG_005 | BlobTrigger persist | covered | `com.xugu.quartz.it.XuguTriggerTypesIT#blobTriggerRoundTrip_Q_TRG_005` | integration | Entrypoint: custom `CustomBlobTrigger` (AbstractTrigger) → QRTZ_BLOB_TRIGGERS; Quartz 2.3.2 has no BlobTriggerImpl. Promote to `covered-live` after live PASS. |
+| Q_TRG_006 | trigger state transitions (WAITING/PAUSED/…) | covered | `com.xugu.quartz.it.XuguTriggerTypesIT#triggerPauseState_Q_TRG_006` | integration | Entrypoint: pause/resume; API NORMAL↔PAUSED (DB WAITING). Promote to `covered-live` after live PASS. |
+| Q_TRG_007 | replace trigger for job | covered | `com.xugu.quartz.it.XuguTriggerTypesIT#rescheduleJob_Q_TRG_007` | integration | Entrypoint: rescheduleJob replaces SimpleTrigger fields. Promote to `covered-live` after live PASS. |
 
 ### Calendar (`Q_CAL_*`)
 
@@ -144,8 +144,8 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | status | count |
 |---|---|
-| covered | 12 |
-| gap | 30 |
+| covered | 19 |
+| gap | 23 |
 | **Total rows** | **42** |
 
 Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `covered-live` / `known-limit-documented` / `negative-only` as appropriate.
@@ -156,6 +156,7 @@ Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `co
 
 | Date | Change |
 |---|---|
+| 2026-07-21 | Task 7: Q_TRG_001–007 → `covered` via `XuguTriggerTypesIT` (entrypoint exists; live PASS not proven; Blob via CustomBlobTrigger); summary 19/23 |
 | 2026-07-21 | Task 6: Q_JOB_001–008 → `covered` via `XuguJobLifecycleIT` (entrypoint exists; live PASS not proven); summary 12/30 |
 | 2026-07-21 | Task 5 fix: Q_DDL_001–003 demoted to `covered` (entrypoint exists; live PASS not proven); summary 4/38 |
 | 2026-07-21 | Task 5: Q_DDL_001–003 entrypoints via `XuguSchemaIT` (status corrected to `covered`) |
