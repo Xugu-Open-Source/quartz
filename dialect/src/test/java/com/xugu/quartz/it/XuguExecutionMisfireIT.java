@@ -10,7 +10,6 @@ import org.quartz.JobDetail;
 import org.quartz.JobKey;
 import org.quartz.Scheduler;
 import org.quartz.SimpleScheduleBuilder;
-import org.quartz.SimpleTrigger;
 import org.quartz.Trigger;
 import org.quartz.TriggerBuilder;
 import org.quartz.TriggerKey;
@@ -19,6 +18,7 @@ import java.util.Date;
 import java.util.Properties;
 import java.util.concurrent.Callable;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -112,10 +112,11 @@ class XuguExecutionMisfireIT {
             spinUntil(() -> RecordingJob.EXECUTIONS.get() > 0,
                     "misfire FIRE_NOW did not execute job within timeout");
 
-            Trigger loaded = sched.getTrigger(triggerKey);
-            assertTrue(loaded instanceof SimpleTrigger);
             assertTrue(RecordingJob.EXECUTIONS.get() > 0,
                     "expected FIRE_NOW misfire instruction to execute the missed fire");
+            // One-shot FIRE_NOW completes and JobStore deletes the trigger row.
+            assertNull(sched.getTrigger(triggerKey),
+                    "one-shot trigger should be absent after FIRE_NOW completion");
         } finally {
             sched.shutdown(true);
         }
