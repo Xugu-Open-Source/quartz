@@ -135,8 +135,8 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
-| Q_NEG_001 | RAMJobStore not claimed | gap | — | negative | Contract + test assert JDBC path only (Task 13). |
-| Q_NEG_002 | Terracotta not claimed | gap | — | negative | Contract + test assert no Terracotta claim (Task 13). |
+| Q_NEG_001 | RAMJobStore not claimed | negative-only | `contracts/xugu-quartz-dialect.contract.md` §5; `docs/user-guide/04-feature-matrix.md` | negative | Documented non-claim — must not advertise RAMJobStore support. |
+| Q_NEG_002 | Terracotta not claimed | negative-only | `contracts/xugu-quartz-dialect.contract.md` §5; `docs/user-guide/04-feature-matrix.md` | negative | Documented non-claim — must not advertise Terracotta JobStore support. |
 
 ---
 
@@ -145,7 +145,8 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 | status | count |
 |---|---|
 | covered | 40 |
-| gap | 2 |
+| negative-only | 2 |
+| gap | 0 |
 | **Total rows** | **42** |
 
 Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `covered-live` / `known-limit-documented` / `negative-only` as appropriate.
@@ -156,6 +157,7 @@ Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `co
 
 | Date | Change |
 |---|---|
+| 2026-07-21 | Task 13: Q_NEG_001/002 → `negative-only` (documented non-claims); summary 40 covered / 2 negative-only / 0 gap |
 | 2026-07-21 | Task 12: Q_USR_001–006 + Q_JST_002 + Q_CFG_002 → `covered` via demo-spring-boot (not `covered-live`); summary 40/2 |
 | 2026-07-21 | Task 11 review fix: Q_JST_001 entrypoint → `XuguJobLifecycleIT#storeAndRetrieveJob_Q_JOB_001` (`Class#method`) |
 | 2026-07-21 | Task 11: Q_CFG_001/003 → `covered` via `XuguJobStoreConfigTest`; Q_JST_001 → `covered` via JobStoreTX in IT support (not `covered-live`); summary 32/10 |

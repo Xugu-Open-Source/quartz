@@ -14,17 +14,20 @@ Standalone **XuguDB dialect adapter** for [Apache Quartz](https://quartz-schedul
 
 | Module | Artifact | Status |
 |---|---|---|
-| `dialect/` | `com.xugu:xugu-quartz-dialect` | Core dialect (stub in Task 1; implementation follows) |
-| `demo-spring-boot/` | _(planned)_ | Spring Boot consumer demo |
+| `dialect/` | `com.xugu:xugu-quartz-dialect` | Core dialect + gated IT |
+| `demo-spring-boot/` | demo consumer | Spring Boot 2.7 user-path demo |
 | `contracts/` | _(docs)_ | Public contracts and regression baseline |
 | `docs/user-guide/` | _(docs)_ | Install, configure, verify, troubleshoot |
 
 ## Design & documentation
 
 - **Design spec:** [docs/superpowers/specs/2026-07-21-xugu-quartz-dialect-design.md](docs/superpowers/specs/2026-07-21-xugu-quartz-dialect-design.md)
-- **User guide:** `docs/user-guide/` _(planned)_
+- **User guide:** [docs/user-guide/README.md](docs/user-guide/README.md) — install, configure, [verify runbook](docs/user-guide/03-verify.md), feature matrix, troubleshooting
+- **Regression SSOT:** [contracts/quartz-xugu-regression-baseline.md](contracts/quartz-xugu-regression-baseline.md)
 
 ## Verify
+
+Full runbook (env vars, `CREATE DATABASE quartz_it`, curl/Apifox): [docs/user-guide/03-verify.md](docs/user-guide/03-verify.md).
 
 Offline unit tests (default):
 
@@ -35,7 +38,14 @@ mvn -q test
 Live integration tests against XuguDB (requires JDBC env; skipped when gate is off):
 
 ```bash
-XUGU_RUN_IT=true mvn -q test
+mvn -q test -Dxugu.run.integration=true
+# or: XUGU_RUN_IT=true mvn -q test
+```
+
+Demo user-path IT:
+
+```bash
+mvn -q -pl demo-spring-boot -am test -Dxugu.run.integration=true
 ```
 
 Validate parent POM only:
@@ -43,3 +53,5 @@ Validate parent POM only:
 ```bash
 mvn -q -N validate
 ```
+
+If `mvn` is not on `PATH`, use sibling wrapper, e.g. `E:\Work\java\hibernate-dialect\mvnw.cmd -f E:\Work\java\Quartz\pom.xml …` (PowerShell: quote `"-Dxugu.run.integration=true"`).
