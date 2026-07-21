@@ -88,14 +88,14 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
-| Q_EXE_001 | job executes and FiredTriggers bookkeeping | gap | — | integration | Fire + QRTZ_FIRED_TRIGGERS rows (Task 10). |
-| Q_EXE_002 | @DisallowConcurrentExecution respected | gap | — | integration | Concurrent fire blocked (Task 10). |
+| Q_EXE_001 | job executes and FiredTriggers bookkeeping | covered | `com.xugu.quartz.it.XuguExecutionMisfireIT#jobExecutesNearTerm_Q_EXE_001` | integration | Near-term SimpleTrigger → RecordingJob.EXECUTIONS via spin-wait. Promote to `covered-live` after live PASS. |
+| Q_EXE_002 | @DisallowConcurrentExecution respected | covered | `com.xugu.quartz.it.XuguExecutionMisfireIT#disallowConcurrentRespectsOverlap_Q_EXE_002` | integration | SlowNonConcurrentJob overlapping fires; MAX_ACTIVE ≤ 1. Promote to `covered-live` after live PASS. |
 
 ### Misfire (`Q_MIS_*`)
 
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
-| Q_MIS_001 | misfire instruction applied after threshold | gap | — | integration | Misfire threshold + instruction path (Task 10). |
+| Q_MIS_001 | misfire instruction applied after threshold | covered | `com.xugu.quartz.it.XuguExecutionMisfireIT#misfireInstructionApplied_Q_MIS_001` | integration | Short misfireThreshold + past trigger FIRE_NOW → execute. Promote to `covered-live` after live PASS. |
 
 ### Cluster / locks (`Q_CLU_*`)
 
@@ -144,8 +144,8 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | status | count |
 |---|---|
-| covered | 24 |
-| gap | 18 |
+| covered | 27 |
+| gap | 15 |
 | **Total rows** | **42** |
 
 Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `covered-live` / `known-limit-documented` / `negative-only` as appropriate.
@@ -156,6 +156,7 @@ Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `co
 
 | Date | Change |
 |---|---|
+| 2026-07-21 | Task 9: Q_EXE_001–002 + Q_MIS_001 → `covered` via `XuguExecutionMisfireIT` (entrypoint exists; live PASS not proven); summary 27/15 |
 | 2026-07-21 | Task 8: Q_CAL_001–002 + Q_PSE_001–003 → `covered` via `XuguCalendarAndPauseIT` (entrypoint exists; live PASS not proven); summary 24/18 |
 | 2026-07-21 | Task 7: Q_TRG_001–007 → `covered` via `XuguTriggerTypesIT` (entrypoint exists; live PASS not proven; Blob via CustomBlobTrigger); summary 19/23 |
 | 2026-07-21 | Task 6: Q_JOB_001–008 → `covered` via `XuguJobLifecycleIT` (entrypoint exists; live PASS not proven); summary 12/30 |

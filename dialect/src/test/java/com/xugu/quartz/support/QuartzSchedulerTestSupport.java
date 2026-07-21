@@ -40,10 +40,22 @@ public final class QuartzSchedulerTestSupport {
      */
     public static Scheduler startFresh(String name, boolean clustered, boolean useProperties)
             throws Exception {
+        Scheduler scheduler = createFresh(name, clustered, useProperties, null);
+        scheduler.start();
+        return scheduler;
+    }
+
+    /**
+     * Drops/creates Quartz tables and returns an unstarted scheduler.
+     *
+     * @param overrides optional extra Quartz properties (e.g. misfireThreshold)
+     */
+    public static Scheduler createFresh(String name, boolean clustered, boolean useProperties,
+                                        Properties overrides) throws Exception {
         try (Connection c = XuguTestConnection.open()) {
             XuguSchemaApplier.apply(c);
         }
-        return startScheduler(name, clustered, useProperties);
+        return createScheduler(name, clustered, useProperties, overrides);
     }
 
     public static Scheduler startScheduler(String instanceName, boolean clustered) throws Exception {
@@ -52,6 +64,22 @@ public final class QuartzSchedulerTestSupport {
 
     public static Scheduler startScheduler(String instanceName, boolean clustered, boolean useProperties)
             throws Exception {
+        Scheduler scheduler = createScheduler(instanceName, clustered, useProperties, null);
+        scheduler.start();
+        return scheduler;
+    }
+
+    public static Scheduler createScheduler(String instanceName, boolean clustered, boolean useProperties,
+                                            Properties overrides) throws Exception {
+        Properties props = baseProps(instanceName, clustered, useProperties);
+        if (overrides != null) {
+            props.putAll(overrides);
+        }
+        StdSchedulerFactory factory = new StdSchedulerFactory(props);
+        return factory.getScheduler();
+    }
+
+    private static Properties baseProps(String instanceName, boolean clustered, boolean useProperties) {
         Properties props = new Properties();
         props.setProperty("org.quartz.scheduler.instanceName", instanceName);
         props.setProperty("org.quartz.scheduler.instanceId", "AUTO");
@@ -70,10 +98,6 @@ public final class QuartzSchedulerTestSupport {
         props.setProperty("org.quartz.dataSource.xuguDS.password", XuguTestConnection.password());
         props.setProperty("org.quartz.dataSource.xuguDS.maxConnections", "8");
         props.setProperty("org.quartz.dataSource.xuguDS.validationQuery", "SELECT 1");
-
-        StdSchedulerFactory factory = new StdSchedulerFactory(props);
-        Scheduler scheduler = factory.getScheduler();
-        scheduler.start();
-        return scheduler;
+        return props;
     }
 }
