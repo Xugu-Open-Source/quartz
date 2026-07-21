@@ -40,9 +40,9 @@ Columns: `matrix_id | capability | status | entrypoint | gate | notes`
 
 | matrix_id | capability | status | entrypoint | gate | notes |
 |---|---|---|---|---|---|
-| Q_DDL_001 | Create all QRTZ_* tables from tables_xugu.sql | covered | `com.xugu.quartz.XuguSchemaResourceTest` | unit | Offline: classpath resource + 11 table names in SQL (Task 2). Live apply → Task 5. |
-| Q_DDL_002 | BOOLEAN / BIGINT types accepted by Xugu | gap | — | integration | Requires live DDL apply + column metadata query (Task 5). |
-| Q_DDL_003 | FK relationships intact | gap | — | integration | Requires live apply + imported-keys check QRTZ_TRIGGERS → QRTZ_JOB_DETAILS (Task 5). |
+| Q_DDL_001 | Create all QRTZ_* tables from tables_xugu.sql | covered-live | `com.xugu.quartz.it.XuguSchemaIT#applyTablesXuguSql_Q_DDL_001` | integration | Live apply `tables_xugu.sql` + metadata table list. Offline unit still in `XuguSchemaResourceTest`. |
+| Q_DDL_002 | BOOLEAN / BIGINT types accepted by Xugu | covered-live | `com.xugu.quartz.it.XuguSchemaIT#booleanColumnsExist_Q_DDL_002` | integration | Live column metadata: BOOLEAN/BIT on JOB_DETAILS, BIGINT on TRIGGERS. |
+| Q_DDL_003 | FK relationships intact | covered-live | `com.xugu.quartz.it.XuguSchemaIT#foreignKeysIntact_Q_DDL_003` | integration | Live `getImportedKeys`: QRTZ_TRIGGERS → QRTZ_JOB_DETAILS. |
 
 ### Job lifecycle (`Q_JOB_*`)
 
@@ -156,4 +156,5 @@ Baseline done: zero unexplained `gap` on in-scope rows; all rows `covered` / `co
 
 | Date | Change |
 |---|---|
+| 2026-07-21 | Task 5: Q_DDL_001–003 → covered-live via `XuguSchemaIT` |
 | 2026-07-21 | Initial matrix SSOT — 42 rows, Task 2 unit coverage for Q_CFG_001 / Q_DDL_001 |

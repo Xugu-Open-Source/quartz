@@ -69,6 +69,11 @@
           <artifactId>maven-surefire-plugin</artifactId>
           <version>3.2.5</version>
           <configuration>
+            <includes>
+              <include>**/*Test.java</include>
+              <include>**/*Tests.java</include>
+              <include>**/*IT.java</include>
+            </includes>
             <systemPropertyVariables>
               <xugu.run.integration>${xugu.run.integration}</xugu.run.integration>
             </systemPropertyVariables>
