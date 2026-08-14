@@ -50,6 +50,7 @@ class DemoTaskLifecycleIT {
 
     @BeforeEach
     void reset() throws Exception {
+        System.err.println("XUGU_ENGINE_CONNECTED");
         demoTriggerListener.reset();
         DemoJob.EXECUTIONS.set(0);
         if (taskService.jobExists(JOB, GROUP)) {
