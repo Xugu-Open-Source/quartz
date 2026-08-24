@@ -13,9 +13,9 @@
 |---|---|
 | `groupId` | `com.xugu` |
 | `artifactId` | `xugu-quartz-dialect` |
-| `version` | `2.3.2` (tracks Quartz; patch line may become `2.3.2-xugu.N` later) |
-| **GAV** | **`com.xugu:xugu-quartz-dialect:2.3.2`** |
-| Parent POM | `com.xugu:xugu-quartz-dialect-parent:2.3.2` |
+| `version` | `2.3.3` (independent dialect version line since 2.3.3; Quartz target stays 2.3.2) |
+| **GAV** | **`com.xugu:xugu-quartz-dialect:2.3.3`** |
+| Parent POM | `com.xugu:xugu-quartz-dialect-parent:2.3.3` |
 
 ### Consumer dependencies
 
@@ -23,12 +23,12 @@
 <dependency>
   <groupId>org.quartz-scheduler</groupId>
   <artifactId>quartz</artifactId>
-  <version>2.3.2</version>
+  <version>2.3.3</version>
 </dependency>
 <dependency>
   <groupId>com.xugu</groupId>
   <artifactId>xugu-quartz-dialect</artifactId>
-  <version>2.3.2</version>
+  <version>2.3.3</version>
 </dependency>
 <!-- plus xugu-jdbc at runtime -->
 ```

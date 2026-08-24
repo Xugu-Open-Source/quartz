@@ -52,19 +52,19 @@ PowerShell: quote system properties, e.g. `"-Dxugu.run.integration=true"`.
 <dependency>
   <groupId>org.quartz-scheduler</groupId>
   <artifactId>quartz</artifactId>
-  <version>2.3.2</version>
+  <version>2.3.3</version>
 </dependency>
 <dependency>
   <groupId>com.xugu</groupId>
   <artifactId>xugu-quartz-dialect</artifactId>
-  <version>2.3.2</version>
+  <version>2.3.3</version>
 </dependency>
 <!-- plus xugu-jdbc at runtime -->
 ```
 
 | Item | Value |
 |---|---|
-| Dialect | `com.xugu:xugu-quartz-dialect:2.3.2` |
+| Dialect | `com.xugu:xugu-quartz-dialect:2.3.3` |
 | Quartz | `org.quartz-scheduler:quartz:2.3.2` |
 | JDBC | `com.xugudb:xugu-jdbc:12.3.6` |
 

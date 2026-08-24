@@ -6,8 +6,8 @@ Standalone **XuguDB dialect adapter** for [Apache Quartz](https://quartz-schedul
 
 | Item | Value |
 |---|---|
-| Parent | `com.xugu:xugu-quartz-dialect-parent:2.3.2` |
-| Dialect library | `com.xugu:xugu-quartz-dialect:2.3.2` |
+| Parent | `com.xugu:xugu-quartz-dialect-parent:2.3.3` |
+| Dialect library | `com.xugu:xugu-quartz-dialect:2.3.3` |
 | Baseline Quartz | `org.quartz-scheduler:quartz:2.3.2` |
 
 ## Modules
