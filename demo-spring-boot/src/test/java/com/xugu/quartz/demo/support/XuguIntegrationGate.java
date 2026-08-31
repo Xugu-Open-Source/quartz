@@ -1,19 +1,42 @@
 package com.xugu.quartz.demo.support;
 
 /**
- * Gates live XuguDB integration tests for the Spring Boot demo.
- * Enable with {@code -Dxugu.run.integration=true} or {@code XUGU_RUN_IT=true}.
+ * Gate for the Spring Boot demo ITs.
+ *
+ * <p>The verification harness enables the ITs with the <em>system property</em>
+ * {@code -Dxugu.run.integration=true}. The property is therefore checked first,
+ * with the environment-variable spellings kept as a fallback for local runs.</p>
  */
 public final class XuguIntegrationGate {
-
-    public static final String SYSTEM_PROPERTY = "xugu.run.integration";
-    public static final String ENV_VAR = "XUGU_RUN_IT";
 
     private XuguIntegrationGate() {
     }
 
+    /**
+     * @return {@code true} only when the integration gate was switched on.
+     */
     public static boolean isEnabled() {
-        return "true".equalsIgnoreCase(System.getProperty(SYSTEM_PROPERTY))
-                || "true".equalsIgnoreCase(System.getenv(ENV_VAR));
+        return flag(System.getProperty("xugu.run.integration"))
+                || flag(System.getenv("XUGU_RUN_INTEGRATION"))
+                || flag(System.getenv("xugu.run.integration"));
+    }
+
+    /** Human-readable state, used in diagnostics emitted by the condition. */
+    public static String describe() {
+        return "xugu.run.integration=" + System.getProperty("xugu.run.integration")
+                + ", XUGU_RUN_INTEGRATION=" + System.getenv("XUGU_RUN_INTEGRATION")
+                + ", url=" + DemoXuguConnection.jdbcUrl();
+    }
+
+    private static boolean flag(String value) {
+        if (value == null) {
+            return false;
+        }
+        String trimmed = value.trim();
+        return !trimmed.isEmpty()
+                && ("true".equalsIgnoreCase(trimmed)
+                        || "1".equals(trimmed)
+                        || "yes".equalsIgnoreCase(trimmed)
+                        || "on".equalsIgnoreCase(trimmed));
     }
 }

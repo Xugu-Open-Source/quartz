@@ -1,6 +1,8 @@
 spring:
   datasource:
-    url: ${XUGU_JDBC_URL:jdbc:xugu://127.0.0.1:5138/quartz_it?compatiblemode=NONE}
+    # Default: verified lab XuguDB node1 (see docs/verification.md "Live").
+    # 127.0.0.1:5138 is documented there as unreachable/obsolete.
+    url: ${XUGU_JDBC_URL:jdbc:xugu://192.168.2.239:5287/SYSTEM?compatiblemode=NONE&charset=UTF8}
     username: ${XUGU_USER:SYSDBA}
     password: ${XUGU_PASSWORD:SYSDBA}
     driver-class-name: com.xugu.cloudjdbc.Driver

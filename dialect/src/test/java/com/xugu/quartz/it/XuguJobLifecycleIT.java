@@ -156,7 +156,8 @@ class XuguJobLifecycleIT {
 
             JobDetail loaded = sched.getJobDetail(key);
             assertNotNull(loaded);
-            assertTrue(loaded.isConcurrentExectionDisallowed());
+            // Quartz 2.5.x renamed the (misspelled) JobDetail#isConcurrentExectionDisallowed()
+            assertTrue(loaded.isConcurrentExecutionDisallowed());
             assertTrue(loaded.isPersistJobDataAfterExecution());
         } finally {
             sched.shutdown(true);

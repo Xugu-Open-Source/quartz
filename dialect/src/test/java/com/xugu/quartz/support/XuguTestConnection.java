@@ -9,16 +9,22 @@ import java.util.regex.Pattern;
 /**
  * JDBC connection helper for gated XuguDB IT.
  *
- * <p>Override via {@code XUGU_JDBC_URL} / {@code XUGU_USER} / {@code XUGU_PASSWORD}.
- * Default targets database {@code quartz_it} (create with {@code CREATE DATABASE quartz_it}
- * when using a dedicated IT schema).
+ * <p>Resolution order: {@code -Dxugu.jdbc.url} system property, then
+ * {@code XUGU_JDBC_URL} / {@code XUGU_USER} / {@code XUGU_PASSWORD} environment
+ * variables, then the lab default.</p>
+ *
+ * <p>The default is the lab XuguDB node verified in {@code docs/verification.md}
+ * ({@code 192.168.2.239:5287}, database {@code SYSTEM}). The previous default
+ * {@code 127.0.0.1:5138} is documented there as unreachable/obsolete. When using a
+ * dedicated IT schema, override the URL and {@code CREATE DATABASE quartz_it}.</p>
  */
 public final class XuguTestConnection {
 
     public static final String DRIVER = "com.xugu.cloudjdbc.Driver";
 
+    /** Verified lab node1 endpoint (see docs/verification.md "Live"). */
     private static final String DEFAULT_URL =
-            "jdbc:xugu://127.0.0.1:5138/quartz_it?user=SYSDBA&password=SYSDBA&compatiblemode=NONE";
+            "jdbc:xugu://192.168.2.239:5287/SYSTEM?compatiblemode=NONE&charset=UTF8";
     private static final String DEFAULT_USER = "SYSDBA";
     private static final String DEFAULT_PASSWORD = "SYSDBA";
 
@@ -29,6 +35,10 @@ public final class XuguTestConnection {
     }
 
     public static String jdbcUrl() {
+        String fromProperty = System.getProperty("xugu.jdbc.url");
+        if (fromProperty != null && !fromProperty.trim().isEmpty()) {
+            return fromProperty.trim();
+        }
         String fromEnv = System.getenv("XUGU_JDBC_URL");
         if (fromEnv != null && !fromEnv.trim().isEmpty()) {
             return fromEnv.trim();
@@ -37,6 +47,10 @@ public final class XuguTestConnection {
     }
 
     public static String user() {
+        String fromProperty = System.getProperty("xugu.user");
+        if (fromProperty != null && !fromProperty.trim().isEmpty()) {
+            return fromProperty.trim();
+        }
         String fromEnv = System.getenv("XUGU_USER");
         if (fromEnv != null && !fromEnv.trim().isEmpty()) {
             return fromEnv.trim();
@@ -46,6 +60,10 @@ public final class XuguTestConnection {
     }
 
     public static String password() {
+        String fromProperty = System.getProperty("xugu.password");
+        if (fromProperty != null && !fromProperty.trim().isEmpty()) {
+            return fromProperty.trim();
+        }
         String fromEnv = System.getenv("XUGU_PASSWORD");
         if (fromEnv != null && !fromEnv.trim().isEmpty()) {
             return fromEnv.trim();
